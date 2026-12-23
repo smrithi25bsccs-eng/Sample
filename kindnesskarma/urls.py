@@ -5,11 +5,12 @@ from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
-from accounts.views import home
+from accounts.views import home, privacy_view
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home, name='home'),
+    path('privacy/', privacy_view, name='privacy'),
     path('accounts/', include('accounts.urls')),
     path('challenges/', include('challenges.urls')),
     path('activities/', include('activities.urls')),

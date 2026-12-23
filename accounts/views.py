@@ -16,6 +16,18 @@ from rewards.models import KarmaTransaction, Achievement, UserAchievement
 from community.models import CommunityPost
 
 
+PRIVACY_VERSION = '1.0.1'
+PRIVACY_DATE = '23 December 2026'
+
+
+def privacy_view(request):
+    """Latest version of the KindnessKarma Privacy Policy."""
+    return render(request, 'privacy.html', {
+        'policy_version': PRIVACY_VERSION,
+        'policy_date': PRIVACY_DATE,
+    })
+
+
 def home(request):
     """Public landing page."""
     if request.user.is_authenticated:
@@ -50,7 +62,9 @@ def signup_view(request):
         return redirect('accounts:dashboard')
     if request.method == 'POST':
         form = SignUpForm(request.POST)
-        if form.is_valid():
+        if request.POST.get('agree_privacy') != 'on':
+            messages.error(request, f"Please agree to the Privacy Policy (v{PRIVACY_VERSION}) to create an account.")
+        elif form.is_valid():
             user = form.save()
             login(request, user)
             messages.success(request, f"Welcome to KindnessKarma, {user.profile.display_name}! Your kindness journey starts now.")

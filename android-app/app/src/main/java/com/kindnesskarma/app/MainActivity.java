@@ -3,31 +3,36 @@ package com.kindnesskarma.app;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
-import android.net.ConnectivityManager;
-import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.view.View;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceError;
-import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceError;
+import android.webkit.WebResourceRequest;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+/**
+ * KindnessKarma Android client.
+ * Version 1.0.1 — shows the latest bundled Privacy Policy on first install/launch
+ * and whenever the policy version changes.
+ */
 public class MainActivity extends Activity {
     private static final String PREFS = "kk_prefs";
     private static final String KEY_URL = "app_url";
+    private static final String KEY_PRIVACY_VERSION = "privacy_accepted_version";
+    public static final String PRIVACY_VERSION = "1.0.1";
     private static final String DEFAULT_URL = "http://10.141.9.210:8000/";
 
     private WebView webView;
@@ -36,10 +41,45 @@ public class MainActivity extends Activity {
     private TextView errorText;
     private String appUrl;
 
-    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
+        String acceptedVersion = prefs.getString(KEY_PRIVACY_VERSION, "");
+        if (!PRIVACY_VERSION.equals(acceptedVersion)) {
+            showPrivacyScreen();
+        } else {
+            showMainScreen();
+        }
+    }
+
+    /** Displays the latest bundled privacy policy with accept/decline actions. */
+    private void showPrivacyScreen() {
+        setContentView(R.layout.activity_privacy);
+        WebView privacyView = findViewById(R.id.privacyWebView);
+        WebSettings ps = privacyView.getSettings();
+        ps.setJavaScriptEnabled(false);
+        ps.setAllowFileAccess(true);
+        ps.setDomStorageEnabled(false);
+        privacyView.loadUrl("file:///android_asset/privacy_policy.html");
+
+        Button accept = findViewById(R.id.acceptPrivacyButton);
+        Button decline = findViewById(R.id.declinePrivacyButton);
+
+        accept.setOnClickListener(v -> {
+            getSharedPreferences(PREFS, MODE_PRIVATE)
+                    .edit().putString(KEY_PRIVACY_VERSION, PRIVACY_VERSION).apply();
+            showMainScreen();
+        });
+
+        decline.setOnClickListener(v -> {
+            Toast.makeText(this, "Privacy Policy is required to use KindnessKarma.", Toast.LENGTH_LONG).show();
+            finish();
+        });
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    private void showMainScreen() {
         setContentView(R.layout.activity_main);
 
         webView = findViewById(R.id.webview);
@@ -87,17 +127,12 @@ public class MainActivity extends Activity {
                 Uri uri = request.getUrl();
                 String url = uri.toString();
                 if (url.startsWith("http://") || url.startsWith("https://")) {
-                    // Keep same-host links in webview
                     Uri appUri = Uri.parse(appUrl);
                     if (uri.getHost() != null && appUri.getHost() != null && uri.getHost().equals(appUri.getHost())) {
                         return false;
                     }
-                    // external links open in browser
-                    if (uri.getHost() != null && !uri.getHost().equals(appUri.getHost())) {
-                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
-                        return true;
-                    }
-                    return false;
+                    startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    return true;
                 }
                 return false;
             }
@@ -107,11 +142,7 @@ public class MainActivity extends Activity {
             @Override
             public void onProgressChanged(WebView view, int newProgress) {
                 progressBar.setProgress(newProgress);
-                if (newProgress == 100) {
-                    progressBar.setVisibility(View.GONE);
-                } else {
-                    progressBar.setVisibility(View.VISIBLE);
-                }
+                progressBar.setVisibility(newProgress == 100 ? View.GONE : View.VISIBLE);
             }
         });
 
@@ -147,8 +178,8 @@ public class MainActivity extends Activity {
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
         new AlertDialog.Builder(this)
-                .setTitle("KindnessKarma Server URL")
-                .setMessage("Enter the address of the KindnessKarma server running on your computer (same Wi-Fi).")
+                .setTitle("KindnessKarma Settings")
+                .setMessage("Server URL (same Wi-Fi) or view the latest Privacy Policy.")
                 .setView(container)
                 .setPositiveButton("Save & Connect", (dialog, which) -> {
                     String newUrl = input.getText().toString().trim();
@@ -162,17 +193,23 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "Connecting to " + appUrl, Toast.LENGTH_SHORT).show();
                     loadApp();
                 })
+                .setNeutralButton("Privacy Policy v" + PRIVACY_VERSION, (dialog, which) -> showPrivacyScreen())
                 .setNegativeButton("Cancel", null)
                 .show();
     }
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        if (keyCode == KeyEvent.KEYCODE_BACK && webView.canGoBack()) {
-            webView.goBack();
-            return true;
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (findViewById(R.id.privacyWebView) != null) {
+                finish();
+                return true;
+            }
+            if (webView != null && webView.canGoBack()) {
+                webView.goBack();
+                return true;
+            }
         }
         return super.onKeyDown(keyCode, event);
     }
 }
-

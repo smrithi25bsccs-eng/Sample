@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Privacy Policy v{{ policy_version }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Privacy Policy</li>
+      </ol>
+    </nav>
+    <h1>Privacy Policy</h1>
+    <p>Version {{ policy_version }} &middot; Effective {{ policy_date }} &middot; Latest version</p>
+  </div>
+</section>
+
+<section class="page-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-9">
+        <div class="panel-card mb-4">
+          <div class="panel-body p-4 p-md-5 privacy-content" style="line-height:1.85; color:#5a5550;">
+            <p class="lead fw-bold" style="color:#3b3a36;">Small Acts, Big Impact — and strong privacy protection.</p>
+            <p>KindnessKarma ("we", "our", "us") is a social impact platform that helps people build a daily habit of kindness through challenges, activity tracking, Karma Points, a community feed, and an interactive world kindness map. This policy explains what information we collect, why, how we protect it, and your choices.</p>
+            <p>By creating an account or using the KindnessKarma Android app, you agree to this Privacy Policy (latest version: <strong>{{ policy_version }}</strong>, effective <strong>{{ policy_date }}</strong>).</p>
+
+            <h4 class="mt-4">1. Information We Collect</h4>
+            <ul>
+              <li><strong>Registration:</strong> full name, username, email address, and a securely hashed password (never stored in plain text).</li>
+              <li><strong>Profile (optional):</strong> bio, avatar, city, country.</li>
+              <li><strong>Kindness activity:</strong> challenge completions, reflections, activity titles/descriptions, categories, dates, Karma Points, community stories, likes, and comments.</li>
+              <li><strong>Location (optional &amp; approximate):</strong> city/place name and/or an approximate map point you choose. <strong>We never ask for or publish street addresses or precise personal locations.</strong></li>
+              <li><strong>Technical:</strong> standard server request logs (IP address, browser/app type, timestamps) for security and operation.</li>
+            </ul>
+            <p><strong>We do NOT sell your data</strong>, run behavioural advertising or tracking SDKs, or collect precise background GPS, contacts, SMS, or call logs.</p>
+
+            <h4 class="mt-4">2. How We Use Your Information</h4>
+            <p>Only to operate your account, show your dashboard and daily challenges, save your kindness history, award Karma Points and badges, display your opted-in community/map contributions, and keep the platform safe and working.</p>
+
+            <h4 class="mt-4">3. Storage and Security</h4>
+            <p>Data is stored in a SQLite database on the server, with optional avatars in the server's media folder. Passwords are hashed with Django's secure hashers; CSRF and login-protected views guard your data. Only you can edit or delete your own activities and profile. For production deployments, use HTTPS and keep the server and database private.</p>
+
+            <h4 class="mt-4">4. Public Visibility and Sharing</h4>
+            <p>Community posts, comments, leaderboard usernames, and <strong>only the map markers you choose to add</strong> are visible to others, showing approximate location, title, category, description, and username. Your email, password, and private profile details are never public. We do not sell or rent your personal information.</p>
+
+            <h4 class="mt-4">5. Cookies and Third-Party Services</h4>
+            <p>We use only essential Django session and CSRF cookies — no advertising or analytics cookies. The web app loads Bootstrap 5, Font Awesome, Chart.js, Leaflet.js, Google Fonts, and OpenStreetMap tiles from public providers; these providers may receive standard technical data (such as IP address) when resources load, but never your password or private account data from us.</p>
+
+            <h4 class="mt-4">6. Location Privacy</h4>
+            <p>Location sharing is completely optional. The Android app does not request Android location permissions; it requires only <code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code> to connect to the KindnessKarma server. Never enter your home address or sensitive location details.</p>
+
+            <h4 class="mt-4">7. Android App Specifics</h4>
+            <p>The KindnessKarma Android app (<code>com.kindnesskarma.app</code>) is a WebView client for the Django server. It connects to the server URL you configure, displays this Privacy Policy and requests consent on first install/launch, and again whenever the policy version changes. It stores only your chosen server URL and accepted policy version locally in <code>SharedPreferences</code>. It does not access your contacts, calls, SMS, camera, microphone, files, or precise GPS. External links open in your device browser.</p>
+
+            <h4 class="mt-4">8. Your Rights and Choices</h4>
+            <p>You can edit your profile, edit or delete your own activities, clear your map location, log out at any time, decline the policy on Android first launch, or contact us to request full account and data deletion.</p>
+
+            <h4 class="mt-4">9. Children's Privacy</h4>
+            <p>KindnessKarma does not knowingly collect personal information from children under 13 without parental consent. Contact us if you believe a child has provided data and we will remove it promptly.</p>
+
+            <h4 class="mt-4">10. Changes and Contact</h4>
+            <p>When this policy is updated, the version number and effective date change, and the Android app will show the latest version for fresh consent. Latest version: <strong>{{ policy_version }}</strong> ({{ policy_date }}).</p>
+            <p>For privacy questions or deletion requests: <a href="mailto:privacy@kindnesskarma.app">privacy@kindnesskarma.app</a> (configure your deployed support address before public release), or visit <code>/privacy/</code> on your server.</p>
+          </div>
+        </div>
+        <p class="small text-muted text-center mb-0">"Small Acts, Big Impact." &middot; We protect your privacy while we spread kindness.</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -10,9 +10,9 @@ android {
         applicationId = "com.kindnesskarma.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
-        buildConfigField("String", "APP_URL", "\"http:///\"")
+        versionCode = 2
+        versionName = "1.0.1"
+        buildConfigField("String", "APP_URL", "\"http://10.141.9.210:8000/\"")
     }
 
     buildTypes {
