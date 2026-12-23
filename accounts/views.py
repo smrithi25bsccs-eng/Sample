@@ -16,7 +16,7 @@ from rewards.models import KarmaTransaction, Achievement, UserAchievement
 from community.models import CommunityPost
 
 
-PRIVACY_VERSION = '1.0.1'
+PRIVACY_VERSION = '1.0.2'
 PRIVACY_DATE = '23 December 2026'
 
 
@@ -71,7 +71,10 @@ def signup_view(request):
             return redirect('accounts:dashboard')
     else:
         form = SignUpForm()
-    return render(request, 'accounts/signup.html', {'form': form})
+    return render(request, 'accounts/signup.html', {
+        'form': form,
+        'privacy_version': PRIVACY_VERSION,
+    })
 
 
 def login_view(request):

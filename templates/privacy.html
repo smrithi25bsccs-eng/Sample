@@ -49,11 +49,18 @@
             <h4 class="mt-4">6. Location Privacy</h4>
             <p>Location sharing is completely optional. The Android app does not request Android location permissions; it requires only <code>INTERNET</code> and <code>ACCESS_NETWORK_STATE</code> to connect to the KindnessKarma server. Never enter your home address or sensitive location details.</p>
 
-            <h4 class="mt-4">7. Android App Specifics</h4>
-            <p>The KindnessKarma Android app (<code>com.kindnesskarma.app</code>) is a WebView client for the Django server. It connects to the server URL you configure, displays this Privacy Policy and requests consent on first install/launch, and again whenever the policy version changes. It stores only your chosen server URL and accepted policy version locally in <code>SharedPreferences</code>. It does not access your contacts, calls, SMS, camera, microphone, files, or precise GPS. External links open in your device browser.</p>
+            <h4 class="mt-4">7. Android App Specifics &amp; Built-In Privacy Protection</h4>
+            <p>The KindnessKarma Android app (<code>com.kindnesskarma.app</code>, v1.0.2+) is a WebView client for the Django server. It displays this Privacy Policy and requests consent on first install/launch and whenever the policy version changes. It stores only your server URL, accepted policy version, and privacy toggle settings locally in <code>SharedPreferences</code>. It does not access your contacts, calls, SMS, camera, microphone, files, or precise GPS. External links ask before opening in your device browser.</p>
+            <ul>
+              <li><strong>App Lock:</strong> device PIN/pattern/biometric required to reopen the app (on by default; your credential is never seen or stored by us).</li>
+              <li><strong>Screenshot &amp; recent-apps protection:</strong> <code>FLAG_SECURE</code> blocks screenshots, recordings, and recents previews.</li>
+              <li><strong>Clear session &amp; browsing data:</strong> clears local cookies/cache/storage on demand or when leaving the app.</li>
+              <li><strong>Hardened WebView:</strong> no file/content access, no geolocation, no saved passwords or form data, third-party cookies rejected, unsafe mixed content blocked.</li>
+              <li><strong>Server privacy headers:</strong> geolocation/camera/microphone blocked via <code>Permissions-Policy</code>, strict referrer policy, <code>nosniff</code>, and no-store caching for signed-in pages.</li>
+            </ul>
 
             <h4 class="mt-4">8. Your Rights and Choices</h4>
-            <p>You can edit your profile, edit or delete your own activities, clear your map location, log out at any time, decline the policy on Android first launch, or contact us to request full account and data deletion.</p>
+            <p>You can edit your profile, edit or delete your own activities, clear your map location, use the in-app 🛡️ Privacy &amp; Security controls, log out at any time, decline the policy on Android first launch, or contact us to request full account and data deletion.</p>
 
             <h4 class="mt-4">9. Children's Privacy</h4>
             <p>KindnessKarma does not knowingly collect personal information from children under 13 without parental consent. Contact us if you believe a child has provided data and we will remove it promptly.</p>

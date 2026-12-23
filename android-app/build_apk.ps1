@@ -26,9 +26,9 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
   --auto-add-overlay build\compiled_res\resources.zip
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 
+$javaSources = @(Get-ChildItem app\src\main\java -Recurse -Filter *.java | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) })
 & "$javaHome\bin\javac.exe" --release 17 -classpath $plat -d build\obj `
-  build\gen\com\kindnesskarma\app\R.java `
-  app\src\main\java\com\kindnesskarma\app\MainActivity.java
+  build\gen\com\kindnesskarma\app\R.java @javaSources
 if ($LASTEXITCODE -ne 0) { throw 'javac failed' }
 
 $classes = Get-ChildItem build\obj -Recurse -Filter *.class | ForEach-Object { $_.FullName.Substring((Get-Location).Path.Length + 1) }
@@ -50,12 +50,12 @@ if (!(Test-Path debug.keystore)) {
 }
 
 & "$bt\apksigner.bat" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android `
-  --out build\apk\KindnessKarma-1.0.1.apk build\apk\app-unsigned.apk 2>$null
+  --out build\apk\KindnessKarma-1.0.2.apk build\apk\app-unsigned.apk 2>$null
 if ($LASTEXITCODE -ne 0) { throw 'apksigner sign failed' }
 
-& "$bt\apksigner.bat" verify --print-certs build\apk\KindnessKarma-1.0.1.apk 2>$null
+& "$bt\apksigner.bat" verify --print-certs build\apk\KindnessKarma-1.0.2.apk 2>$null
 if ($LASTEXITCODE -ne 0) { throw 'apksigner verify failed' }
 
-$target = Join-Path (Split-Path -Parent $appDir) 'apk\KindnessKarma-1.0.1.apk'
-Copy-Item build\apk\KindnessKarma-1.0.1.apk $target -Force
+$target = Join-Path (Split-Path -Parent $appDir) 'apk\KindnessKarma-1.0.2.apk'
+Copy-Item build\apk\KindnessKarma-1.0.2.apk $target -Force
 Get-Item $target | Select-Object FullName, Length
