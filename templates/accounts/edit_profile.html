@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Edit Profile</h1>
+    <p>Update your details and make your kindness profile your own.</p>
+  </div>
+</section>
+<section class="page-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="panel-card">
+          <div class="panel-body form-card">
+            <form method="post" enctype="multipart/form-data" novalidate>
+              {% csrf_token %}
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+              {% endif %}
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Full name</label>
+                  {{ form.full_name }}
+                  {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Email</label>
+                  {{ form.email }}
+                  {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">First name</label>
+                  {{ form.first_name }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Last name</label>
+                  {{ form.last_name }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">City</label>
+                  {{ form.city }}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Country</label>
+                  {{ form.country }}
+                </div>
+                <div class="col-12 mb-3">
+                  <label class="form-label">Bio</label>
+                  {{ form.bio }}
+                  <div class="form-text">Share a little about your kindness journey.</div>
+                </div>
+                <div class="col-12 mb-3">
+                  <label class="form-label">Profile picture</label>
+                  {% if profile.avatar %}
+                    <div class="mb-2 d-flex align-items-center gap-3">
+                      <img src="{{ profile.avatar.url }}" alt="Current avatar" style="width:64px;height:64px;object-fit:cover;border-radius:16px;">
+                      <span class="small text-muted">Current photo</span>
+                    </div>
+                  {% endif %}
+                  {{ form.avatar }}
+                </div>
+              </div>
+              <div class="d-flex gap-2 mt-2">
+                <button type="submit" class="btn btn-primary-kk">Save changes</button>
+                <a href="{% url 'accounts:profile' %}" class="btn btn-outline-kk">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

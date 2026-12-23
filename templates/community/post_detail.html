@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}{{ post.title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'community:feed' %}">Community</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Story</li>
+      </ol>
+    </nav>
+    <h1>{{ post.title }}</h1>
+    <p>A kindness story shared by {{ post.user.profile.display_name|default:post.user.username }}.</p>
+  </div>
+</section>
+<section class="page-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="panel-card mb-4">
+          <div class="panel-body">
+            <div class="post-header">
+              <div class="avatar-circle">
+                {% if post.user.profile.avatar %}
+                  <img src="{{ post.user.profile.avatar.url }}" alt="{{ post.user.username }}">
+                {% else %}
+                  <i class="fa-solid fa-user"></i>
+                {% endif %}
+              </div>
+              <div>
+                <div class="post-author">{{ post.user.profile.display_name|default:post.user.username }}</div>
+                <div class="post-time">@{{ post.user.username }} &middot; {{ post.created_at|date:"M d, Y, g:i A" }}</div>
+              </div>
+              <span class="tag tag-green ms-auto">{{ post.get_category_display|default:post.category|title }}</span>
+            </div>
+            {% if post.location_name %}
+              <p class="small text-muted mb-2"><i class="fa-solid fa-location-dot text-green me-1"></i>{{ post.location_name }}</p>
+            {% endif %}
+            <div class="post-story" style="font-size:1.02rem; line-height:1.85;">{{ post.story|linebreaksbr }}</div>
+            <div class="post-actions">
+              <form method="post" action="{% url 'community:toggle_like' post.pk %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="like-btn {% if liked %}liked{% endif %}">
+                  <i class="{% if liked %}fa-solid{% else %}fa-regular{% endif %} fa-heart me-1"></i>
+                  {{ post.like_count }} Like{{ post.like_count|pluralize }}
+                </button>
+              </form>
+              <span class="small text-muted"><i class="fa-regular fa-comment me-1"></i>{{ post.comment_count }} Comment{{ post.comment_count|pluralize }}</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h5><i class="fa-regular fa-comments me-2 text-green"></i>Comments</h5>
+          </div>
+          <div class="panel-body">
+            {% for c in comments %}
+              <div class="comment-item">
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <div class="avatar-circle avatar-sm">
+                    {% if c.user.profile.avatar %}
+                      <img src="{{ c.user.profile.avatar.url }}" alt="{{ c.user.username }}">
+                    {% else %}
+                      <i class="fa-solid fa-user"></i>
+                    {% endif %}
+                  </div>
+                  <div>
+                    <span class="comment-author">{{ c.user.profile.display_name|default:c.user.username }}</span>
+                    <span class="small text-muted ms-2">{{ c.created_at|date:"M d, Y, g:i A" }}</span>
+                  </div>
+                </div>
+                <p class="comment-text ps-5">{{ c.text|linebreaksbr }}</p>
+              </div>
+            {% empty %}
+              <p class="text-muted mb-0">No comments yet. Be the first to leave a kind word.</p>
+            {% endfor %}
+
+            <hr class="my-4">
+            <h6 class="fw-bold mb-3">Add a kind comment</h6>
+            <form method="post">
+              {% csrf_token %}
+              <div class="mb-3">
+                {{ form.text }}
+                {% if form.text.errors %}<div class="form-error">{{ form.text.errors.0 }}</div>{% endif %}
+              </div>
+              <button type="submit" class="btn btn-primary-kk btn-sm">Post comment</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

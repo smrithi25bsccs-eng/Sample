@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}Rewards & Badges{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>Rewards & Karma</h1>
+    <p>See how your kindness adds up. Every point represents a real act of good.</p>
+  </div>
+</section>
+
+<section class="page-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="level-card mb-4">
+          <p class="mb-1 text-uppercase fw-bold" style="letter-spacing:1px;font-size:0.8rem;opacity:.9;">Your current level</p>
+          <h2 class="mb-2">{{ level_info.name }}</h2>
+          <div class="d-flex align-items-end gap-2 mb-3">
+            <span style="font-size:2.6rem; font-weight:800; line-height:1; font-family:'Lora',serif;">{{ total_points }}</span>
+            <span class="mb-1" style="opacity:.9;">Karma Points</span>
+          </div>
+          <div class="progress mb-2">
+            <div class="progress-bar" role="progressbar" style="width: {{ level_info.percent }}%;" aria-valuenow="{{ level_info.percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+          {% if level_info.end %}
+            <p class="mb-0 small" style="opacity:.9;">{{ level_info.to_next }} points to reach the next level ({{ level_info.end }} pts).</p>
+          {% else %}
+            <p class="mb-0 small" style="opacity:.9;">You've reached the top level. Your kindness is legendary!</p>
+          {% endif %}
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><h5><i class="fa-solid fa-road me-2 text-green"></i>Milestones</h5></div>
+          <div class="panel-body">
+            {% for m in milestones %}
+              <div class="d-flex gap-3 mb-3 align-items-start">
+                <div style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;{% if m.reached %}background:var(--kk-green);color:#fff;{% else %}background:#f0ece6;color:#9a948d;{% endif %}">
+                  <i class="fa-solid {% if m.reached %}fa-check{% else %}fa-lock{% endif %}" style="font-size:0.7rem;"></i>
+                </div>
+                <div>
+                  <div class="fw-bold" style="font-size:0.95rem;">{{ m.points }} points — {{ m.reward }}</div>
+                  <div class="small text-muted">{{ m.label }}</div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="panel-card mb-4">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-award me-2" style="color:var(--kk-orange);"></i>Achievement badges</h5>
+          </div>
+          <div class="panel-body">
+            <div class="row g-3">
+              {% for item in achievement_cards %}
+                <div class="col-6 col-md-4">
+                  <div class="badge-card {% if item.earned %}earned{% else %}locked{% endif %}">
+                    <div class="badge-icon" style="background:{{ item.obj.color }}22; color:{{ item.obj.color }};">
+                      <i class="fa-solid {{ item.obj.icon }}"></i>
+                    </div>
+                    <h6>{{ item.obj.name }}</h6>
+                    <p>{{ item.obj.description }}</p>
+                    <div class="mt-2">
+                      {% if item.earned %}
+                        <span class="tag tag-green"><i class="fa-solid fa-check me-1"></i>Earned</span>
+                      {% else %}
+                        <span class="tag tag-gray"><i class="fa-solid fa-lock me-1"></i>{{ item.obj.min_points }} pts</span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
+              {% empty %}
+                <div class="col-12">
+                  <p class="text-muted mb-0">Achievements will appear here. Run the demo data setup to load default badges.</p>
+                </div>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-clock-rotate-left me-2 text-green"></i>Points history</h5>
+          </div>
+          <div class="panel-body">
+            {% if transactions %}
+              {% for t in transactions %}
+                <div class="txn-item">
+                  <div>
+                    <div class="fw-bold" style="font-size:0.95rem;">{{ t.description }}</div>
+                    <div class="small text-muted">{{ t.get_source_display }} &middot; {{ t.created_at|date:"M d, Y, g:i A" }}</div>
+                  </div>
+                  <div class="txn-points {% if t.points < 0 %}neg{% endif %}">{% if t.points >= 0 %}+{% endif %}{{ t.points }} pts</div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <div class="empty-state py-3">
+                <div class="empty-icon"><i class="fa-solid fa-star"></i></div>
+                <h5>No points yet</h5>
+                <p>Complete a challenge or log an activity to earn your first Karma Points.</p>
+                <a href="{% url 'challenges:list' %}" class="btn btn-primary-kk btn-sm">Explore challenges</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

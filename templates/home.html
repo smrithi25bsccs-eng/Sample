@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}KindnessKarma - Make Kindness Your Daily Habit{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero-section">
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-6">
+        <span class="hero-badge"><i class="fa-solid fa-sparkles text-warning"></i> Your daily dose of good</span>
+        <h1 class="hero-title">Make Kindness <span class="highlight">Your Daily Habit.</span></h1>
+        <p class="hero-subtitle">KindnessKarma turns small, everyday acts into a meaningful journey. Get simple daily challenges, track your good deeds, and see how kindness ripples around the world.</p>
+        <div class="d-flex flex-wrap gap-3 mb-2">
+          {% if user.is_authenticated %}
+            <a href="{% url 'accounts:dashboard' %}" class="btn btn-primary-kk btn-lg"><i class="fa-solid fa-gauge-high me-2"></i>Go to Dashboard</a>
+            <a href="{% url 'challenges:list' %}" class="btn btn-outline-kk btn-lg">Explore Challenges</a>
+          {% else %}
+            <a href="{% url 'accounts:signup' %}" class="btn btn-primary-kk btn-lg"><i class="fa-solid fa-heart me-2"></i>Get Started</a>
+            <a href="{% url 'accounts:login' %}" class="btn btn-outline-kk btn-lg">Login</a>
+          {% endif %}
+        </div>
+        <div class="mini-stats">
+          <div class="mini-stat">
+            <div class="icon" style="background:var(--kk-green-soft);color:var(--kk-green);"><i class="fa-solid fa-users"></i></div>
+            <div><div class="num">{{ stats.users }}+</div><div class="label">Kind humans</div></div>
+          </div>
+          <div class="mini-stat">
+            <div class="icon" style="background:var(--kk-yellow-soft);color:#d09a00;"><i class="fa-solid fa-hand-holding-heart"></i></div>
+            <div><div class="num">{{ stats.acts }}+</div><div class="label">Acts logged</div></div>
+          </div>
+          <div class="mini-stat">
+            <div class="icon" style="background:var(--kk-orange-soft);color:var(--kk-orange);"><i class="fa-solid fa-star"></i></div>
+            <div><div class="num">{{ stats.points }}+</div><div class="label">Karma earned</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="hero-illustration">
+          <div class="hero-illustration-card">
+            <div class="floating-badge fb-1"><i class="fa-solid fa-seedling text-success"></i> +10 Karma</div>
+            <div class="floating-badge fb-2"><i class="fa-solid fa-earth-asia text-primary"></i> Global impact</div>
+            <div class="floating-badge fb-3"><i class="fa-solid fa-fire" style="color:var(--kk-orange);"></i> Daily streak</div>
+            <div class="floating-badge fb-4"><i class="fa-solid fa-trophy" style="color:#d09a00;"></i> New badge!</div>
+            <!-- Inline SVG illustration: a warm kindness scene -->
+            <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:420px;height:auto;" aria-label="People sharing kindness illustration">
+              <defs>
+                <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#fff6d6"/>
+                  <stop offset="100%" stop-color="#eaf7ee"/>
+                </linearGradient>
+              </defs>
+              <rect x="0" y="0" width="420" height="320" rx="24" fill="url(#skyG)"/>
+              <!-- sun -->
+              <circle cx="340" cy="70" r="38" fill="#f9d976" opacity="0.9"/>
+              <circle cx="340" cy="70" r="28" fill="#f6c453"/>
+              <!-- clouds -->
+              <g fill="#fff" opacity="0.85">
+                <ellipse cx="90" cy="60" rx="38" ry="18"/>
+                <ellipse cx="120" cy="55" rx="28" ry="16"/>
+                <ellipse cx="65" cy="65" rx="22" ry="13"/>
+              </g>
+              <!-- ground hills -->
+              <ellipse cx="120" cy="300" rx="220" ry="70" fill="#bfe3c9"/>
+              <ellipse cx="340" cy="310" rx="180" ry="65" fill="#a9d7b6"/>
+              <ellipse cx="210" cy="330" rx="260" ry="70" fill="#93cba5"/>
+              <!-- tree left -->
+              <rect x="60" y="190" width="16" height="70" rx="6" fill="#8b6a4f"/>
+              <circle cx="68" cy="170" r="34" fill="#6fbe7a"/>
+              <circle cx="45" cy="185" r="24" fill="#5eae6a"/>
+              <circle cx="92" cy="185" r="24" fill="#7ac986"/>
+              <!-- tree right -->
+              <rect x="345" y="200" width="14" height="60" rx="5" fill="#8b6a4f"/>
+              <circle cx="352" cy="182" r="28" fill="#6fbe7a"/>
+              <circle cx="332" cy="196" r="20" fill="#5eae6a"/>
+              <circle cx="372" cy="196" r="20" fill="#7ac986"/>
+              <!-- flowers -->
+              <g>
+                <circle cx="150" cy="270" r="5" fill="#f28b8b"/><circle cx="150" cy="270" r="2" fill="#ffe08a"/>
+                <circle cx="270" cy="285" r="5" fill="#f2a6c2"/><circle cx="270" cy="285" r="2" fill="#ffe08a"/>
+                <circle cx="300" cy="268" r="4" fill="#f6c453"/><circle cx="300" cy="268" r="1.8" fill="#fff6d6"/>
+                <circle cx="110" cy="285" r="4" fill="#f6c453"/><circle cx="110" cy="285" r="1.8" fill="#fff6d6"/>
+              </g>
+              <!-- person left (giving) -->
+              <g transform="translate(150,150)">
+                <circle cx="20" cy="18" r="16" fill="#f2d4b8"/> <!-- head -->
+                <path d="M10 10 Q20 0 30 10 Q28 16 20 16 Q12 16 10 10" fill="#5a3e2b"/> <!-- hair -->
+                <rect x="8" y="34" width="24" height="42" rx="10" fill="#f28b5b"/> <!-- body -->
+                <rect x="6" y="72" width="10" height="30" rx="5" fill="#5a6b7a"/>
+                <rect x="24" y="72" width="10" height="30" rx="5" fill="#5a6b7a"/>
+                <path d="M32 45 Q55 35 68 48" stroke="#f2d4b8" stroke-width="8" stroke-linecap="round" fill="none"/> <!-- arm giving -->
+                <circle cx="10" cy="52" r="4" fill="#f2d4b8"/>
+              </g>
+              <!-- person right (receiving) -->
+              <g transform="translate(215,155)">
+                <circle cx="20" cy="18" r="16" fill="#e8c9a8"/>
+                <path d="M8 12 Q20 -2 34 14 Q30 16 20 16 Q10 16 8 12" fill="#3b2f2a"/>
+                <rect x="8" y="34" width="24" height="42" rx="10" fill="#5aaed6"/>
+                <rect x="6" y="72" width="10" height="28" rx="5" fill="#5a6b7a"/>
+                <rect x="24" y="72" width="10" height="28" rx="5" fill="#5a6b7a"/>
+                <path d="M8 48 Q-10 40 -18 52" stroke="#e8c9a8" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <path d="M32 50 Q45 58 40 68" stroke="#e8c9a8" stroke-width="8" stroke-linecap="round" fill="none"/>
+              </g>
+              <!-- heart between them -->
+              <g transform="translate(210,165)">
+                <path d="M0 10 C0 0 10 -5 15 3 C20 -5 30 0 30 10 C30 22 15 32 15 32 C15 32 0 22 0 10Z" fill="#f28b8b"/>
+                <path d="M5 12 C5 5 12 2 15 7 C18 2 25 5 25 12 C25 20 15 27 15 27 C15 27 5 20 5 12Z" fill="#f5a3a3"/>
+              </g>
+              <!-- sparkles -->
+              <g fill="#f6c453">
+                <path d="M210 60 L214 70 L224 72 L216 78 L218 88 L210 82 L202 88 L204 78 L196 72 L206 70 Z" transform="scale(0.6) translate(140,30)"/>
+                <path d="M210 60 L214 70 L224 72 L216 78 L218 88 L210 82 L202 88 L204 78 L196 72 L206 70 Z" transform="scale(0.45) translate(520,120)"/>
+                <path d="M210 60 L214 70 L224 72 L216 78 L218 88 L210 82 L202 88 L204 78 L196 72 L206 70 Z" transform="scale(0.35) translate(180,260)"/>
+              </g>
+              <!-- small birds -->
+              <path d="M280 95 Q290 85 300 95" stroke="#7a9a86" stroke-width="2" fill="none"/>
+              <path d="M300 95 Q310 85 320 95" stroke="#7a9a86" stroke-width="2" fill="none"/>
+            </svg>
+            <p class="mt-2 mb-0 fw-bold" style="color:var(--kk-green-dark); font-size:1.05rem;">"One small act can change someone's whole day."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="section-padding bg-white" id="how-it-works">
+  <div class="container">
+    <div class="text-center mb-5">
+      <span class="section-label"><i class="fa-solid fa-circle-nodes me-1"></i> How it works</span>
+      <h2 class="section-title">Kindness made simple</h2>
+      <p class="section-subtitle">Three small steps to build a habit that makes a big difference — for you and for the world around you.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-icon" style="background:var(--kk-yellow-soft); color:#d09a00;"><i class="fa-solid fa-lightbulb"></i></div>
+          <div class="how-step">Step 1</div>
+          <h5>Get a daily challenge</h5>
+          <p>Receive a simple, meaningful kindness challenge each day — from thanking someone to helping your community.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-icon" style="background:var(--kk-green-soft); color:var(--kk-green);"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <div class="how-step">Step 2</div>
+          <h5>Do it & log your act</h5>
+          <p>Complete the challenge, share a short reflection, and log your kindness. Every act is a step toward a better world.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="how-card">
+          <div class="how-icon" style="background:var(--kk-orange-soft); color:var(--kk-orange);"><i class="fa-solid fa-earth-americas"></i></div>
+          <div class="how-step">Step 3</div>
+          <h5>Earn Karma & inspire others</h5>
+          <p>Collect Karma Points, unlock badges and new challenges, and watch your kindness appear on the global map.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Featured challenges -->
+<section class="section-padding bg-cream">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+      <div>
+        <span class="section-label"><i class="fa-solid fa-star me-1"></i> Daily challenges</span>
+        <h2 class="section-title mb-1">Small acts you can do today</h2>
+        <p class="text-muted mb-0" style="max-width:600px;">Simple, real-world challenges that take just a few minutes but leave a lasting impact.</p>
+      </div>
+      <a href="{% url 'challenges:list' %}" class="btn btn-outline-kk">View all challenges <i class="fa-solid fa-arrow-right ms-1"></i></a>
+    </div>
+    <div class="row g-4">
+      {% for challenge in featured_challenges %}
+      <div class="col-md-6 col-lg-4">
+        <div class="kk-card challenge-card h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-start">
+              <div class="challenge-icon" style="background:var(--kk-green-soft); color:var(--kk-green);">
+                <i class="fa-solid {{ challenge.icon|default:'fa-heart' }}"></i>
+              </div>
+              <span class="points-pill"><i class="fa-solid fa-star"></i> {{ challenge.points }} pts</span>
+            </div>
+            <div class="challenge-meta">
+              <span class="tag tag-green">{{ challenge.get_category_display }}</span>
+              <span class="tag {% if challenge.difficulty == 'easy' %}tag-easy{% elif challenge.difficulty == 'medium' %}tag-medium{% else %}tag-hard{% endif %}">{{ challenge.get_difficulty_display }}</span>
+            </div>
+            <h5 class="card-title">{{ challenge.title }}</h5>
+            <p class="card-text">{{ challenge.description|truncatewords:22 }}</p>
+            <a href="{% url 'challenges:detail' challenge.pk %}" class="btn btn-primary-kk btn-sm mt-3 align-self-start">View challenge</a>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12">
+        <div class="empty-state">
+          <div class="empty-icon"><i class="fa-solid fa-seedling"></i></div>
+          <h5>Challenges are being planted</h5>
+          <p>Sample challenges will appear here once the app is set up. Check back soon!</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Impact stats -->
+<section class="stats-band">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">{{ stats.users }}+</div>
+          <div class="stat-label">Kind humans</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">{{ stats.acts }}+</div>
+          <div class="stat-label">Acts of kindness</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">{{ stats.points }}+</div>
+          <div class="stat-label">Karma points earned</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item">
+          <div class="stat-num">{{ stats.cities }}+</div>
+          <div class="stat-label">Places touched</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Why kindness -->
+<section class="section-padding">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-5">
+        <span class="section-label"><i class="fa-solid fa-heart me-1"></i> Why kindness matters</span>
+        <h2 class="section-title">Small acts create<br>big ripples.</h2>
+        <p class="text-muted mb-4" style="font-size:1.05rem; line-height:1.8;">Kindness isn't just good for others — it transforms you too. Practising kindness regularly builds empathy, strengthens communities, and makes everyday life more meaningful.</p>
+        <a href="{% url 'accounts:signup' %}" class="btn btn-primary-kk">Start your kindness journey</a>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="benefit-item">
+              <div class="benefit-icon" style="background:var(--kk-green-soft); color:var(--kk-green);"><i class="fa-solid fa-face-smile"></i></div>
+              <div><h6>Boosts happiness</h6><p>Acts of kindness release feel-good hormones for you and others.</p></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="benefit-item">
+              <div class="benefit-icon" style="background:var(--kk-yellow-soft); color:#d09a00;"><i class="fa-solid fa-people-group"></i></div>
+              <div><h6>Builds connection</h6><p>Kindness strengthens bonds and brings communities closer together.</p></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="benefit-item">
+              <div class="benefit-icon" style="background:var(--kk-orange-soft); color:var(--kk-orange);"><i class="fa-solid fa-seedling"></i></div>
+              <div><h6>Creates habits</h6><p>Small daily actions grow into a lifelong habit of compassion.</p></div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="benefit-item">
+              <div class="benefit-icon" style="background:#eaf2fb; color:#5a8fd0;"><i class="fa-solid fa-earth-asia"></i></div>
+              <div><h6>Inspires the world</h6><p>Your kindness motivates others and creates a ripple of good.</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="container">
+    <span class="section-label"><i class="fa-solid fa-hand-holding-heart me-1"></i> Join the movement</span>
+    <h2>Ready to make the world a little kinder?</h2>
+    <p>Join KindnessKarma today and start with one small act. Your kindness matters more than you think.</p>
+    {% if user.is_authenticated %}
+      <a href="{% url 'challenges:list' %}" class="btn btn-primary-kk btn-lg">Take today's challenge <i class="fa-solid fa-arrow-right ms-2"></i></a>
+    {% else %}
+      <a href="{% url 'accounts:signup' %}" class="btn btn-primary-kk btn-lg">Create your free account <i class="fa-solid fa-arrow-right ms-2"></i></a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

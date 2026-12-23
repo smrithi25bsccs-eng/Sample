@@ -1,0 +1,172 @@
+{% extends 'base.html' %}
+{% block title %}World Kindness Map{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  .leaflet-popup-content-wrapper { border-radius: 14px; }
+  .map-popup h6 { font-size: 0.98rem; margin-bottom: 4px; }
+  .map-popup .popup-cat { display:inline-block; font-size:0.68rem; font-weight:700; padding:3px 8px; border-radius:50px; background:#e9f6ee; color:#3d7f56; margin-bottom:6px; text-transform:uppercase; }
+</style>
+{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h1>World Kindness Map</h1>
+        <p>See how small acts of kindness are spreading across the globe.</p>
+      </div>
+      {% if user.is_authenticated %}
+        <a href="{% url 'activities:add' %}" class="btn btn-primary-kk"><i class="fa-solid fa-plus me-2"></i>Log an act on the map</a>
+      {% else %}
+        <a href="{% url 'accounts:signup' %}" class="btn btn-primary-kk">Join & add your kindness</a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="page-wrap">
+  <div class="container">
+    <div class="row g-4 mb-4">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--kk-green-soft);color:var(--kk-green);"><i class="fa-solid fa-hand-holding-heart"></i></div>
+          <div class="stat-value" id="statActs">—</div>
+          <div class="stat-label">Kind acts shared</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--kk-yellow-soft);color:#d09a00;"><i class="fa-solid fa-location-dot"></i></div>
+          <div class="stat-value" id="statPlaces">—</div>
+          <div class="stat-label">Places reached</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:var(--kk-orange-soft);color:var(--kk-orange);"><i class="fa-solid fa-users"></i></div>
+          <div class="stat-value" id="statPeople">—</div>
+          <div class="stat-label">Kind humans</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-icon" style="background:#eaf2fb;color:#5a8fd0;"><i class="fa-solid fa-earth-asia"></i></div>
+          <div class="stat-value">1</div>
+          <div class="stat-label">World we share</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-lg-9">
+        <div id="kindness-map" aria-label="Interactive kindness world map"></div>
+        <p class="small text-muted mt-2 mb-0"><i class="fa-solid fa-circle-info me-1"></i> Locations are approximate and shared voluntarily to inspire others. Personal addresses are never shown.</p>
+      </div>
+      <div class="col-lg-3">
+        <div class="map-legend mb-4">
+          <h6 class="fw-bold mb-3" style="font-family:'Nunito',sans-serif;">Map legend</h6>
+          <div class="legend-item"><span class="legend-dot" style="background:#4f9d69;"></span> Gratitude</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#f28b5b;"></span> Helping Others</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#3da5d9;"></span> Environment</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#8a6fc0;"></span> Community</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#f2b84b;"></span> Family & Friends</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#e06b8c;"></span> Donation</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#6bbf8a;"></span> Random Kindness</div>
+        </div>
+        <div class="panel-card">
+          <div class="panel-body">
+            <h6 class="fw-bold mb-2" style="font-family:'Nunito',sans-serif;">Add your kindness</h6>
+            <p class="small text-muted mb-3">When you log an activity or complete a challenge, you can add an approximate location so your kindness appears on this map.</p>
+            {% if user.is_authenticated %}
+              <a href="{% url 'activities:add' %}" class="btn btn-outline-kk btn-sm w-100">Log an activity</a>
+            {% else %}
+              <a href="{% url 'accounts:signup' %}" class="btn btn-outline-kk btn-sm w-100">Get started</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function() {
+  const categoryColors = {
+    gratitude: '#4f9d69',
+    helping: '#f28b5b',
+    environment: '#3da5d9',
+    community: '#8a6fc0',
+    family: '#f2b84b',
+    donation: '#e06b8c',
+    kindness: '#6bbf8a'
+  };
+
+  const map = L.map('kindness-map', { scrollWheelZoom: true }).setView([20, 10], 2);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+  function makeIcon(color) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="28" height="40" viewBox="0 0 28 40">
+      <path d="M14 0C6.3 0 0 6.3 0 14c0 10.5 14 26 14 26s14-15.5 14-26C28 6.3 21.7 0 14 0z" fill="${color}" stroke="#fff" stroke-width="2"/>
+      <circle cx="14" cy="14" r="6" fill="#fff" opacity="0.95"/>
+      <path d="M14 17.5s-4.5-2.5-4.5-5.2c0-1.5 1.2-2.6 2.6-2.6.9 0 1.6.4 1.9 1 .3-.6 1-1 1.9-1 1.4 0 2.6 1.1 2.6 2.6 0 2.7-4.5 5.2-4.5 5.2z" fill="${color}"/>
+    </svg>`;
+    return L.divIcon({
+      html: svg,
+      className: '',
+      iconSize: [28, 40],
+      iconAnchor: [14, 40],
+      popupAnchor: [0, -36]
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function(m) {
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[m];
+    });
+  }
+
+  fetch("{% url 'community:map_data' %}")
+    .then(r => r.json())
+    .then(data => {
+      const markers = data.markers || [];
+      const bounds = [];
+      markers.forEach(m => {
+        if (typeof m.lat !== 'number' || typeof m.lng !== 'number') return;
+        const color = categoryColors[m.category] || '#4f9d69';
+        const marker = L.marker([m.lat, m.lng], { icon: makeIcon(color) }).addTo(map);
+        const popup = `
+          <div class="map-popup" style="min-width:200px;">
+            <span class="popup-cat">${escapeHtml(m.category_label || m.category)}</span>
+            <h6>${escapeHtml(m.title)}</h6>
+            <p>${escapeHtml(m.description)}</p>
+            <div class="popup-meta"><i class="fa-solid fa-location-dot"></i> ${escapeHtml(m.location || 'Somewhere kind')} &middot; ${escapeHtml(m.date || '')}</div>
+            <div class="popup-meta mt-1"><i class="fa-solid fa-user"></i> ${escapeHtml(m.user || 'A kind human')}</div>
+          </div>`;
+        marker.bindPopup(popup);
+        bounds.push([m.lat, m.lng]);
+      });
+      if (bounds.length > 0) {
+        map.fitBounds(bounds, { padding: [30, 30], maxZoom: 4 });
+      }
+      // stats
+      if (data.stats) {
+        document.getElementById('statActs').textContent = data.stats.total_acts;
+        document.getElementById('statPlaces').textContent = data.stats.countries;
+        document.getElementById('statPeople').textContent = data.stats.people;
+      }
+    })
+    .catch(() => {
+      document.getElementById('statActs').textContent = '0';
+      document.getElementById('statPlaces').textContent = '0';
+      document.getElementById('statPeople').textContent = '0';
+    });
+})();
+</script>
+{% endblock %}

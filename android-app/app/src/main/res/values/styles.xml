@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">KindnessKarma</string>
+    <style name="Theme.KindnessKarma" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">#3E7F55</item>
+        <item name="android:navigationBarColor">#FBF7F0</item>
+        <item name="android:windowBackground">#FBF7F0</item>
+    </style>
+</resources>

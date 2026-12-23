@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% block title %}Community{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+      <div>
+        <h1>Kindness Community</h1>
+        <p>Real stories from real people. Get inspired and share your own act of kindness.</p>
+      </div>
+      <a href="{% url 'community:world_map' %}" class="btn btn-outline-kk"><i class="fa-solid fa-map-location-dot me-2"></i>View world map</a>
+    </div>
+  </div>
+</section>
+
+<section class="page-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <!-- Share story -->
+        <div class="panel-card mb-4">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-pen-fancy me-2 text-green"></i>Share a kindness story</h5>
+          </div>
+          <div class="panel-body">
+            {% if user.is_authenticated %}
+              <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="form-label">Title</label>
+                  {{ form.title }}
+                  {% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Your story</label>
+                  {{ form.story }}
+                  {% if form.story.errors %}<div class="form-error">{{ form.story.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="row">
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Category</label>
+                    {{ form.category }}
+                  </div>
+                  <div class="col-md-6 mb-3">
+                    <label class="form-label">Location (optional)</label>
+                    {{ form.location_name }}
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary-kk"><i class="fa-solid fa-paper-plane me-2"></i>Share story</button>
+              </form>
+            {% else %}
+              <p class="text-muted mb-3">Log in to share your kindness story and inspire others.</p>
+              <a href="{% url 'accounts:login' %}?next={% url 'community:feed' %}" class="btn btn-primary-kk">Log in to share</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Filter -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <h5 class="mb-0" style="font-family:'Nunito',sans-serif;font-weight:800;">Community stories</h5>
+          <form method="get" class="d-flex gap-2 align-items-center">
+            <select name="category" class="form-select form-select-sm" style="min-width:180px;">
+              <option value="">All categories</option>
+              {% for val, label in categories %}
+                <option value="{{ val }}" {% if selected_category == val %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-sm btn-outline-kk">Filter</button>
+          </form>
+        </div>
+
+        {% for post in posts %}
+          <div class="panel-card post-card">
+            <div class="panel-body">
+              <div class="post-header">
+                <div class="avatar-circle">
+                  {% if post.user.profile.avatar %}
+                    <img src="{{ post.user.profile.avatar.url }}" alt="{{ post.user.username }}">
+                  {% else %}
+                    <i class="fa-solid fa-user"></i>
+                  {% endif %}
+                </div>
+                <div>
+                  <div class="post-author">{{ post.user.profile.display_name|default:post.user.username }}</div>
+                  <div class="post-time">@{{ post.user.username }} &middot; {{ post.created_at|date:"M d, Y" }}{% if post.location_name %} &middot; <i class="fa-solid fa-location-dot"></i> {{ post.location_name }}{% endif %}</div>
+                </div>
+                <span class="tag tag-green ms-auto">{{ post.get_category_display|default:post.category|title }}</span>
+              </div>
+              <h5 class="post-title"><a href="{% url 'community:post_detail' post.pk %}" style="color:inherit;">{{ post.title }}</a></h5>
+              <p class="post-story">{{ post.story|truncatewords:45 }}</p>
+              <div class="post-actions">
+                {% if user.is_authenticated %}
+                  <form method="post" action="{% url 'community:toggle_like' post.pk %}" class="d-inline like-form">
+                    {% csrf_token %}
+                    <button type="submit" class="like-btn {% if post.id in liked_ids %}liked{% endif %}" data-post-id="{{ post.pk }}">
+                      <i class="{% if post.id in liked_ids %}fa-solid{% else %}fa-regular{% endif %} fa-heart me-1"></i>
+                      <span class="like-count">{{ post.num_likes }}</span> Like{{ post.num_likes|pluralize }}
+                    </button>
+                  </form>
+                {% else %}
+                  <span class="text-muted small"><i class="fa-regular fa-heart me-1"></i>{{ post.num_likes }} Like{{ post.num_likes|pluralize }}</span>
+                {% endif %}
+                <a href="{% url 'community:post_detail' post.pk %}" class="small text-muted"><i class="fa-regular fa-comment me-1"></i>{{ post.num_comments }} Comment{{ post.num_comments|pluralize }}</a>
+                <a href="{% url 'community:post_detail' post.pk %}" class="small fw-bold ms-auto">Read more <i class="fa-solid fa-arrow-right ms-1"></i></a>
+              </div>
+            </div>
+          </div>
+        {% empty %}
+          <div class="panel-card">
+            <div class="panel-body">
+              <div class="empty-state">
+                <div class="empty-icon"><i class="fa-solid fa-people-group"></i></div>
+                <h5>No stories yet</h5>
+                <p>Be the first to share a kindness story and inspire the community.</p>
+              </div>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel-card mb-4">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-ranking-star me-2" style="color:var(--kk-yellow);"></i>Kindness Leaderboard</h5>
+          </div>
+          <div class="panel-body">
+            {% if leaderboard %}
+              {% for entry in leaderboard %}
+                <div class="leaderboard-item">
+                  <div class="rank-badge {% if forloop.counter == 1 %}rank-1{% elif forloop.counter == 2 %}rank-2{% elif forloop.counter == 3 %}rank-3{% endif %}">
+                    {% if forloop.counter == 1 %}<i class="fa-solid fa-crown"></i>{% else %}{{ forloop.counter }}{% endif %}
+                  </div>
+                  <div>
+                    <div class="fw-bold" style="font-size:0.92rem;">{{ entry.display_name }}</div>
+                    <div class="small text-muted">@{{ entry.username }}</div>
+                  </div>
+                  <div class="lb-points"><i class="fa-solid fa-star me-1" style="color:#e6b93e;"></i>{{ entry.total }}</div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted mb-0 small">No karma points earned yet. Be the first on the leaderboard!</p>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><h5><i class="fa-solid fa-lightbulb me-2" style="color:var(--kk-orange);"></i>Kindness tip</h5></div>
+          <div class="panel-body">
+            <p class="mb-2" style="color:#5f5a55;">Kindness is contagious. When you share your story, you give someone else permission to do the same.</p>
+            <p class="mb-0 small text-muted"><i class="fa-solid fa-heart text-green me-1"></i> Even a small act can inspire someone across the world.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// AJAX like toggle
+document.querySelectorAll('.like-form').forEach(function(form) {
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const btn = form.querySelector('.like-btn');
+    const countSpan = form.querySelector('.like-count');
+    fetch(form.action, {
+      method: 'POST',
+      headers: {
+        'X-CSRFToken': form.querySelector('[name=csrfmiddlewaretoken]').value,
+        'X-Requested-With': 'XMLHttpRequest'
+      }
+    }).then(r => r.json()).then(data => {
+      countSpan.textContent = data.count;
+      btn.classList.toggle('liked', data.liked);
+      const icon = btn.querySelector('i');
+      icon.className = (data.liked ? 'fa-solid' : 'fa-regular') + ' fa-heart me-1';
+      // update label text node
+      btn.childNodes.forEach(n => {
+        if (n.nodeType === 3 && n.textContent.trim().startsWith('Like')) {
+          n.textContent = ' Like' + (data.count === 1 ? '' : 's');
+        }
+      });
+    }).catch(() => form.submit());
+  });
+});
+</script>
+{% endblock %}

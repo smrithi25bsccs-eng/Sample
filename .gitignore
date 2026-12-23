@@ -1,0 +1,23 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.log
+db.sqlite3
+.env
+.venv/
+venv/
+
+# Django collected static and uploads
+staticfiles/
+media/
+
+# Android build intermediates (keep signed APK in apk/)
+android-app/build/
+android-app/.gradle/
+android-app/local.properties
+android-app/debug.keystore
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db

@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-9">
+        <div class="auth-card">
+          <div class="row g-0">
+            <div class="col-lg-5 d-none d-lg-block">
+              <div class="auth-side h-100">
+                <div class="mb-4"><span class="brand-icon" style="width:54px;height:54px;font-size:1.4rem;"><i class="fa-solid fa-heart"></i></span></div>
+                <h2>Welcome back, kind human.</h2>
+                <p>Every day is a new chance to make someone smile. Log in to continue your kindness journey and see the impact you're making.</p>
+                <div class="side-quote">
+                  <i class="fa-solid fa-quote-left me-2"></i>
+                  No act of kindness, no matter how small, is ever wasted.
+                  <div class="mt-2 small" style="opacity:.85;">— Aesop</div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="auth-form-side">
+                <h3>Log in</h3>
+                <p class="sub">Good to see you again. Let's spread some kindness today.</p>
+
+                {% if form.non_field_errors %}
+                  <div class="alert alert-danger py-2">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                  {% csrf_token %}
+                  <div class="mb-3">
+                    <label class="form-label" for="id_username">Username</label>
+                    <div class="input-icon-wrap">
+                      <span class="input-icon"><i class="fa-solid fa-user"></i></span>
+                      {{ form.username }}
+                    </div>
+                    {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% endif %}
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="id_password">Password</label>
+                    <div class="input-icon-wrap">
+                      <span class="input-icon"><i class="fa-solid fa-lock"></i></span>
+                      {{ form.password }}
+                    </div>
+                    {% if form.password.errors %}<div class="form-error">{{ form.password.errors.0 }}</div>{% endif %}
+                  </div>
+                  <button type="submit" class="btn btn-primary-kk w-100 py-3 mt-2">Log in <i class="fa-solid fa-arrow-right ms-2"></i></button>
+                </form>
+
+                <p class="text-center mt-4 mb-0 auth-divider">New to KindnessKarma? <a href="{% url 'accounts:signup' %}" class="fw-bold">Create an account</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

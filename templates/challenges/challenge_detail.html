@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block title %}{{ challenge.title }}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'challenges:list' %}">Challenges</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ challenge.title }}</li>
+      </ol>
+    </nav>
+    <h1>{{ challenge.title }}</h1>
+    <p>A small act of kindness that can make a real difference.</p>
+  </div>
+</section>
+
+<section class="page-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="panel-card mb-4">
+          <div class="panel-body">
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <span class="tag tag-green">{{ challenge.get_category_display }}</span>
+              <span class="tag {% if challenge.difficulty == 'easy' %}tag-easy{% elif challenge.difficulty == 'medium' %}tag-medium{% else %}tag-hard{% endif %}">{{ challenge.get_difficulty_display }}</span>
+              <span class="points-pill"><i class="fa-solid fa-star"></i> {{ challenge.points }} Karma Points</span>
+            </div>
+            <div class="d-flex align-items-center gap-3 mb-4">
+              <div class="challenge-icon" style="background:var(--kk-green-soft);color:var(--kk-green);width:64px;height:64px;font-size:1.6rem;">
+                <i class="fa-solid {{ challenge.icon|default:'fa-heart' }}"></i>
+              </div>
+              <div>
+                <h2 class="h4 mb-1">{{ challenge.title }}</h2>
+                <p class="text-muted mb-0">Spread kindness, earn good karma.</p>
+              </div>
+            </div>
+            <h6 class="fw-bold">About this challenge</h6>
+            <p class="text-muted" style="line-height:1.8;">{{ challenge.description }}</p>
+
+            {% if challenge.unlock_points > 0 %}
+              <div class="p-3 rounded-3 mt-3" style="background:var(--kk-yellow-soft);">
+                <span class="fw-bold" style="color:#8a6500;"><i class="fa-solid fa-lock-open me-1"></i> Unlock requirement:</span>
+                <span style="color:#7a5a00;">{{ challenge.unlock_points }} Karma Points</span>
+              </div>
+            {% endif %}
+
+            {% if completed %}
+              <div class="alert alert-success mt-4 mb-0">
+                <i class="fa-solid fa-circle-check me-2"></i>
+                <strong>You completed this challenge!</strong> On {{ completed.completed_at|date:"M d, Y" }} you earned +{{ completed.points_awarded }} Karma Points.
+                {% if completed.reflection %}
+                  <div class="mt-2"><em>"{{ completed.reflection }}"</em></div>
+                {% endif %}
+              </div>
+            {% elif locked %}
+              <div class="alert alert-warning mt-4 mb-0">
+                <i class="fa-solid fa-lock me-2"></i>
+                This challenge unlocks when you reach <strong>{{ challenge.unlock_points }} Karma Points</strong>. You currently have {{ user_points }} points — keep going!
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-pen-to-square me-2 text-green"></i>Complete this challenge</h5>
+          </div>
+          <div class="panel-body">
+            {% if not user.is_authenticated %}
+              <p class="text-muted">Log in to complete this challenge and earn Karma Points.</p>
+              <a href="{% url 'accounts:login' %}?next={{ request.path }}" class="btn btn-primary-kk">Log in to continue</a>
+            {% elif completed %}
+              <div class="text-center py-3">
+                <div class="empty-icon mx-auto" style="background:#eaf7ee;color:var(--kk-green);"><i class="fa-solid fa-check"></i></div>
+                <h5>Challenge completed!</h5>
+                <p class="text-muted">You've already earned points for this challenge. Why not try another one?</p>
+                <a href="{% url 'challenges:list' %}" class="btn btn-primary-kk btn-sm">Find another challenge</a>
+              </div>
+            {% elif locked %}
+              <div class="text-center py-3">
+                <div class="empty-icon mx-auto" style="background:#f5f2ed;color:#8a847d;"><i class="fa-solid fa-lock"></i></div>
+                <h5>Challenge locked</h5>
+                <p class="text-muted">You need {{ challenge.unlock_points }} Karma Points to unlock this challenge. Keep completing kind acts to get there!</p>
+                <a href="{% url 'challenges:list' %}" class="btn btn-outline-kk btn-sm">Do other challenges</a>
+              </div>
+            {% else %}
+              <p class="text-muted small mb-3">Did you do this kind act? Share a short reflection and earn <strong class="text-green">+{{ challenge.points }} Karma Points</strong>.</p>
+              <form method="post" novalidate>
+                {% csrf_token %}
+                <div class="mb-3">
+                  <label class="form-label">{{ form.reflection.label }}</label>
+                  {{ form.reflection }}
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">{{ form.location_name.label }}</label>
+                  {{ form.location_name }}
+                  <div class="form-text">Adding a location places your kindness on the world map (approximate only).</div>
+                </div>
+                {{ form.latitude }}{{ form.longitude }}
+                <div class="mb-3">
+                  <button type="button" class="btn btn-sm btn-outline-kk" id="pickOnMapBtn"><i class="fa-solid fa-map-pin me-1"></i> Pick location on map</button>
+                  <span id="locationStatus" class="small text-muted ms-2"></span>
+                </div>
+                <div id="pickMap" style="height:220px; border-radius:12px; display:none; margin-bottom:16px; border:1px solid #e6e0d8;"></div>
+                <button type="submit" class="btn btn-primary-kk w-100"><i class="fa-solid fa-heart me-2"></i>Mark as completed</button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function() {
+    const btn = document.getElementById('pickOnMapBtn');
+    if (!btn) return;
+    let map, marker;
+    btn.addEventListener('click', function() {
+      const el = document.getElementById('pickMap');
+      el.style.display = 'block';
+      if (!map) {
+        map = L.map('pickMap').setView([20, 0], 2);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+        map.on('click', function(e) {
+          if (marker) map.removeLayer(marker);
+          marker = L.marker(e.latlng).addTo(map);
+          document.getElementById('id_latitude').value = e.latlng.lat.toFixed(6);
+          document.getElementById('id_longitude').value = e.latlng.lng.toFixed(6);
+          document.getElementById('locationStatus').textContent = 'Location selected!';
+        });
+      }
+      setTimeout(function(){ map.invalidateSize(); }, 100);
+    });
+  })();
+</script>
+{% endblock %}

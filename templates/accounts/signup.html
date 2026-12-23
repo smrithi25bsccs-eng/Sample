@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<section class="auth-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-11 col-xl-10">
+        <div class="auth-card">
+          <div class="row g-0">
+            <div class="col-lg-5 d-none d-lg-block">
+              <div class="auth-side h-100">
+                <div class="mb-4"><span class="brand-icon" style="width:54px;height:54px;font-size:1.4rem;"><i class="fa-solid fa-heart"></i></span></div>
+                <h2>Start your kindness journey.</h2>
+                <p>Join a community of people making the world better, one small act at a time. Track your kindness, earn Karma Points, and inspire others.</p>
+                <ul class="list-unstyled mt-4 mb-0" style="line-height:2.1;">
+                  <li><i class="fa-solid fa-circle-check me-2"></i> Daily kindness challenges</li>
+                  <li><i class="fa-solid fa-circle-check me-2"></i> Earn Karma Points & badges</li>
+                  <li><i class="fa-solid fa-circle-check me-2"></i> Track your kind acts</li>
+                  <li><i class="fa-solid fa-circle-check me-2"></i> See kindness around the world</li>
+                </ul>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="auth-form-side">
+                <h3>Create your account</h3>
+                <p class="sub">It only takes a moment to start spreading kindness.</p>
+
+                {% if form.non_field_errors %}
+                  <div class="alert alert-danger py-2">
+                    {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+                  </div>
+                {% endif %}
+
+                <form method="post" novalidate>
+                  {% csrf_token %}
+                  <div class="mb-3">
+                    <label class="form-label" for="id_full_name">Full name <span class="required-star">*</span></label>
+                    {{ form.full_name }}
+                    {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors.0 }}</div>{% endif %}
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label" for="id_username">Username <span class="required-star">*</span></label>
+                      {{ form.username }}
+                      {% if form.username.errors %}<div class="form-error">{{ form.username.errors.0 }}</div>{% else %}<div class="form-text">Letters, digits and @/./+/-/_ only.</div>{% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label class="form-label" for="id_email">Email <span class="required-star">*</span></label>
+                      {{ form.email }}
+                      {% if form.email.errors %}<div class="form-error">{{ form.email.errors.0 }}</div>{% endif %}
+                    </div>
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="id_password1">Password <span class="required-star">*</span></label>
+                    {{ form.password1 }}
+                    {% if form.password1.errors %}<div class="form-error">{{ form.password1.errors.0 }}</div>{% else %}<div class="form-text">At least 8 characters. Not too common or all-numeric.</div>{% endif %}
+                  </div>
+                  <div class="mb-3">
+                    <label class="form-label" for="id_password2">Confirm password <span class="required-star">*</span></label>
+                    {{ form.password2 }}
+                    {% if form.password2.errors %}<div class="form-error">{{ form.password2.errors.0 }}</div>{% endif %}
+                  </div>
+                  <button type="submit" class="btn btn-primary-kk w-100 py-3 mt-2">Create my account <i class="fa-solid fa-heart ms-2"></i></button>
+                </form>
+
+                <p class="text-center mt-4 mb-0 auth-divider">Already have an account? <a href="{% url 'accounts:login' %}" class="fw-bold">Log in</a></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

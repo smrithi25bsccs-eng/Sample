@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{% if mode == 'edit' %}Edit Activity{% else %}Log a Kindness Activity{% endif %}{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <nav aria-label="breadcrumb">
+      <ol class="breadcrumb mb-2">
+        <li class="breadcrumb-item"><a href="{% url 'activities:list' %}">My Activities</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{% if mode == 'edit' %}Edit{% else %}Log activity{% endif %}</li>
+      </ol>
+    </nav>
+    <h1>{% if mode == 'edit' %}Edit kindness activity{% else %}Log a kindness activity{% endif %}</h1>
+    <p>{% if mode == 'edit' %}Update the details of your kind act.{% else %}Record a kind act you did — it inspires you and others.{% endif %}</p>
+  </div>
+</section>
+
+<section class="page-wrap">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="panel-card">
+          <div class="panel-body form-card">
+            <form method="post" novalidate>
+              {% csrf_token %}
+              {% if form.non_field_errors %}
+                <div class="alert alert-danger">{% for e in form.non_field_errors %}<div>{{ e }}</div>{% endfor %}</div>
+              {% endif %}
+
+              <div class="mb-3">
+                <label class="form-label">Title <span class="required-star">*</span></label>
+                {{ form.title }}
+                {% if form.title.errors %}<div class="form-error">{{ form.title.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Description <span class="required-star">*</span></label>
+                {{ form.description }}
+                {% if form.description.errors %}<div class="form-error">{{ form.description.errors.0 }}</div>{% endif %}
+              </div>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Category <span class="required-star">*</span></label>
+                  {{ form.category }}
+                  {% if form.category.errors %}<div class="form-error">{{ form.category.errors.0 }}</div>{% endif %}
+                </div>
+                <div class="col-md-6 mb-3">
+                  <label class="form-label">Date <span class="required-star">*</span></label>
+                  {{ form.activity_date }}
+                  {% if form.activity_date.errors %}<div class="form-error">{{ form.activity_date.errors.0 }}</div>{% endif %}
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Location (optional)</label>
+                {{ form.location_name }}
+                <div class="form-text">City or place name. You can also pick an approximate point on the map.</div>
+                {% if form.location_name.errors %}<div class="form-error">{{ form.location_name.errors.0 }}</div>{% endif %}
+              </div>
+
+              {{ form.latitude }}{{ form.longitude }}
+              <div class="mb-3">
+                <button type="button" class="btn btn-sm btn-outline-kk" id="pickOnMapBtn"><i class="fa-solid fa-map-pin me-1"></i> Pick location on map</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary ms-1" id="clearLocationBtn">Clear location</button>
+                <span id="locationStatus" class="small text-muted ms-2"></span>
+              </div>
+              <div id="pickMap" style="height:260px; border-radius:12px; display:none; margin-bottom:16px; border:1px solid #e6e0d8;"></div>
+
+              <div class="form-check mb-4">
+                {{ form.is_public }}
+                <label class="form-check-label" for="id_is_public">{{ form.is_public.label }}</label>
+                <div class="form-text">Only an approximate location is shown. Never share private addresses.</div>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary-kk">{% if mode == 'edit' %}Save changes{% else %}Save activity <span class="ms-1">(+5 Karma)</span>{% endif %}</button>
+                <a href="{% url 'activities:list' %}" class="btn btn-outline-kk">Cancel</a>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  (function() {
+    const btn = document.getElementById('pickOnMapBtn');
+    const clearBtn = document.getElementById('clearLocationBtn');
+    const latInput = document.getElementById('id_latitude');
+    const lngInput = document.getElementById('id_longitude');
+    const status = document.getElementById('locationStatus');
+    if (!btn) return;
+    let map, marker;
+
+    function setMarker(latlng) {
+      if (marker) map.removeLayer(marker);
+      marker = L.marker(latlng).addTo(map);
+      latInput.value = latlng.lat.toFixed(6);
+      lngInput.value = latlng.lng.toFixed(6);
+      status.textContent = 'Location selected (' + latlng.lat.toFixed(3) + ', ' + latlng.lng.toFixed(3) + ')';
+    }
+
+    btn.addEventListener('click', function() {
+      const el = document.getElementById('pickMap');
+      el.style.display = 'block';
+      if (!map) {
+        const initLat = parseFloat(latInput.value) || 20;
+        const initLng = parseFloat(lngInput.value) || 0;
+        const initZoom = latInput.value ? 8 : 2;
+        map = L.map('pickMap').setView([initLat, initLng], initZoom);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
+        if (latInput.value && lngInput.value) {
+          setMarker({lat: parseFloat(latInput.value), lng: parseFloat(lngInput.value)});
+        }
+        map.on('click', function(e) { setMarker(e.latlng); });
+      }
+      setTimeout(function(){ map.invalidateSize(); }, 100);
+    });
+
+    clearBtn.addEventListener('click', function() {
+      latInput.value = '';
+      lngInput.value = '';
+      if (marker && map) { map.removeLayer(marker); marker = null; }
+      status.textContent = 'Location cleared.';
+    });
+  })();
+</script>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<section class="page-header">
+  <div class="container">
+    <h1>My Profile</h1>
+    <p>Your kindness identity, achievements, and impact in one place.</p>
+  </div>
+</section>
+<section class="page-wrap">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-lg-4">
+        <div class="panel-card mb-4">
+          <div class="panel-body text-center">
+            <div class="avatar-circle avatar-xl mx-auto mb-3" style="width:110px;height:110px;font-size:2.4rem;">
+              {% if profile.avatar %}
+                <img src="{{ profile.avatar.url }}" alt="{{ profile.display_name }}">
+              {% else %}
+                <i class="fa-solid fa-user"></i>
+              {% endif %}
+            </div>
+            <h3 class="profile-name">{{ profile.display_name }}</h3>
+            <div class="profile-username">@{{ user.username }}</div>
+            {% if profile.bio %}
+              <p class="text-muted small mt-2 mb-3">{{ profile.bio }}</p>
+            {% else %}
+              <p class="text-muted small mt-2 mb-3">Spreading kindness, one small act at a time.</p>
+            {% endif %}
+            <div class="d-flex justify-content-center gap-2 flex-wrap mb-3">
+              <span class="points-pill"><i class="fa-solid fa-star"></i> {{ total_points }} Karma</span>
+              <span class="tag tag-green">{{ level_info.name }}</span>
+            </div>
+            {% if profile.city or profile.country %}
+              <p class="small text-muted mb-3"><i class="fa-solid fa-location-dot me-1"></i> {{ profile.city }}{% if profile.city and profile.country %}, {% endif %}{{ profile.country }}</p>
+            {% endif %}
+            <a href="{% url 'accounts:edit_profile' %}" class="btn btn-outline-kk btn-sm"><i class="fa-solid fa-pen me-1"></i> Edit Profile</a>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header"><h5><i class="fa-solid fa-chart-pie me-2 text-green"></i>Your impact</h5></div>
+          <div class="panel-body">
+            <div class="d-flex justify-content-between py-2 border-bottom" style="border-color:#f3eee8 !important;"><span class="text-muted">Karma Points</span><span class="fw-bold">{{ total_points }}</span></div>
+            <div class="d-flex justify-content-between py-2 border-bottom" style="border-color:#f3eee8 !important;"><span class="text-muted">Challenges completed</span><span class="fw-bold">{{ completed_count }}</span></div>
+            <div class="d-flex justify-content-between py-2 border-bottom" style="border-color:#f3eee8 !important;"><span class="text-muted">Activities logged</span><span class="fw-bold">{{ activities_count }}</span></div>
+            <div class="d-flex justify-content-between py-2"><span class="text-muted">Stories shared</span><span class="fw-bold">{{ posts_count }}</span></div>
+            <div class="mt-3">
+              <div class="d-flex justify-content-between small mb-1">
+                <span class="text-muted">Level progress</span>
+                <span class="fw-bold text-green">{{ level_info.percent }}%</span>
+              </div>
+              <div class="progress">
+                <div class="progress-bar" style="width: {{ level_info.percent }}%;"></div>
+              </div>
+              {% if level_info.end %}
+                <p class="small text-muted mt-2 mb-0">{{ level_info.to_next }} points to the next level.</p>
+              {% else %}
+                <p class="small text-muted mt-2 mb-0">You're a Kindness Legend! 🌟</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <div class="panel-card mb-4">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-award me-2" style="color:var(--kk-orange);"></i>Achievement badges</h5>
+            <a href="{% url 'rewards:home' %}" class="small fw-bold">View all rewards</a>
+          </div>
+          <div class="panel-body">
+            {% if badges %}
+              <div class="row g-3">
+                {% for ub in badges %}
+                  <div class="col-6 col-md-4 col-xl-3">
+                    <div class="badge-card earned">
+                      <div class="badge-icon" style="background:{{ ub.achievement.color }}22; color:{{ ub.achievement.color }};"><i class="fa-solid {{ ub.achievement.icon }}"></i></div>
+                      <h6>{{ ub.achievement.name }}</h6>
+                      <p>Earned {{ ub.earned_at|date:"M d, Y" }}</p>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <div class="empty-state py-3">
+                <div class="empty-icon"><i class="fa-solid fa-award"></i></div>
+                <h5>No badges yet</h5>
+                <p>Complete challenges to earn Karma Points and unlock your first badge.</p>
+                <a href="{% url 'challenges:list' %}" class="btn btn-primary-kk btn-sm">Start a challenge</a>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-header">
+            <h5><i class="fa-solid fa-clock-rotate-left me-2 text-green"></i>Recent activity</h5>
+            <a href="{% url 'activities:list' %}" class="small fw-bold">All activities</a>
+          </div>
+          <div class="panel-body">
+            {% if recent_completions or recent_activities %}
+              {% for c in recent_completions %}
+                <div class="activity-item">
+                  <div class="activity-dot" style="background:var(--kk-green-soft); color:var(--kk-green);"><i class="fa-solid fa-circle-check"></i></div>
+                  <div>
+                    <h6>{{ c.challenge.title }}</h6>
+                    <div class="meta">Challenge completed &middot; {{ c.completed_at|date:"M d, Y" }} &middot; <span class="text-green fw-bold">+{{ c.points_awarded }} pts</span></div>
+                  </div>
+                </div>
+              {% endfor %}
+              {% for a in recent_activities %}
+                <div class="activity-item">
+                  <div class="activity-dot" style="background:var(--kk-yellow-soft); color:#d09a00;"><i class="fa-solid fa-heart"></i></div>
+                  <div>
+                    <h6>{{ a.title }}</h6>
+                    <div class="meta">{{ a.get_category_display }} &middot; {{ a.activity_date|date:"M d, Y" }}</div>
+                  </div>
+                </div>
+              {% endfor %}
+            {% else %}
+              <p class="text-muted mb-0">No recent activity yet. Your kindness story starts with one small act.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
