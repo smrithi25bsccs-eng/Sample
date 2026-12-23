@@ -146,7 +146,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:backgroundTint="#4F9D69"
-                android:text="Read Privacy Policy v1.0.2 (Latest)"
+                android:text="Read Privacy Policy v1.0.3 (Latest)"
                 android:textColor="#FFFFFF"
                 android:textAllCaps="false" />
 

@@ -1,13 +1,13 @@
-# KindnessKarma Android APK — v1.0.2 (Privacy Protection Edition)
+# KindnessKarma Android APK — v1.0.3 (Privacy Protection Edition)
 
-**Latest APK:** `KindnessKarma-1.0.2.apk` (versionCode 3, signed & verified, 55,908 bytes)
+**Latest APK:** `KindnessKarma-1.0.3.apk` (versionCode 4, signed & verified, ~6.2 MB)
 
 This is a signed Android WebView client for the KindnessKarma Django web app, with active privacy protection built in.
 
 ## Latest Privacy Policy included at install / first launch
-- Bundled **Privacy Policy v1.0.2 (Effective 23 December 2026)** from `assets/privacy_policy.html` is displayed on **first launch after install** and whenever the policy version changes.
+- Bundled **Privacy Policy v1.0.3 (Effective 23 December 2026)** from `assets/privacy_policy.html` is displayed on **first launch after install** and whenever the policy version changes.
 - **Agree & Continue** saves the accepted version; **Decline** exits.
-- Reopen anytime from 🛡️ **Privacy & Security → Read Privacy Policy v1.0.2**, or on the web at `/privacy/` (full text in `PRIVACY_POLICY.md`).
+- Reopen anytime from 🛡️ **Privacy & Security → Read Privacy Policy v1.0.3**, or on the web at `/privacy/` (full text in `PRIVACY_POLICY.md`).
 
 ## Built-in privacy protection (🛡️ Privacy & Security screen)
 | Protection | Default | What it does |
@@ -40,13 +40,13 @@ Phone and computer must be on the same Wi-Fi. Check your PC's IPv4 with `ipconfi
 
 ## Install / upgrade
 ```powershell
-adb install -r apk\KindnessKarma-1.0.2.apk
+adb install -r apk\KindnessKarma-1.0.3.apk
 ```
 
 ## Rebuild
 ```powershell
 powershell -ExecutionPolicy Bypass -File android-app\build_apk.ps1
 ```
-Uses the installed Android SDK build tools (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`) and outputs to `apk/KindnessKarma-1.0.2.apk`. A Gradle project is also included for Android Studio.
+Uses the installed Android SDK build tools (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`) and outputs to `apk/KindnessKarma-1.0.3.apk`. A Gradle project is also included for Android Studio.
 
 Note: This APK is a client for the Django backend, not an offline standalone app. For a public Play Store release, host the backend over HTTPS and sign with a production keystore.

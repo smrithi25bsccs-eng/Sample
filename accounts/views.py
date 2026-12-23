@@ -16,7 +16,7 @@ from rewards.models import KarmaTransaction, Achievement, UserAchievement
 from community.models import CommunityPost
 
 
-PRIVACY_VERSION = '1.0.2'
+PRIVACY_VERSION = '1.0.3'
 PRIVACY_DATE = '23 December 2026'
 
 

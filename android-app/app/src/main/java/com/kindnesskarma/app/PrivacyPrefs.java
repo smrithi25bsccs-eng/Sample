@@ -11,7 +11,7 @@ final class PrivacyPrefs {
     static final String KEY_APP_LOCK = "privacy_app_lock";
     static final String KEY_BLOCK_SCREENSHOTS = "privacy_block_screenshots";
     static final String KEY_CLEAR_ON_EXIT = "privacy_clear_on_exit";
-    static final String POLICY_VERSION = "1.0.2";
+    static final String POLICY_VERSION = "1.0.3";
     static final String DEFAULT_URL = "http://10.141.9.210:8000/";
 
     private PrivacyPrefs() {}

@@ -50,12 +50,12 @@ if (!(Test-Path debug.keystore)) {
 }
 
 & "$bt\apksigner.bat" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android `
-  --out build\apk\KindnessKarma-1.0.2.apk build\apk\app-unsigned.apk 2>$null
+  --out build\apk\KindnessKarma-1.0.3.apk build\apk\app-unsigned.apk 2>$null
 if ($LASTEXITCODE -ne 0) { throw 'apksigner sign failed' }
 
-& "$bt\apksigner.bat" verify --print-certs build\apk\KindnessKarma-1.0.2.apk 2>$null
+& "$bt\apksigner.bat" verify --print-certs build\apk\KindnessKarma-1.0.3.apk 2>$null
 if ($LASTEXITCODE -ne 0) { throw 'apksigner verify failed' }
 
-$target = Join-Path (Split-Path -Parent $appDir) 'apk\KindnessKarma-1.0.2.apk'
-Copy-Item build\apk\KindnessKarma-1.0.2.apk $target -Force
+$target = Join-Path (Split-Path -Parent $appDir) 'apk\KindnessKarma-1.0.3.apk'
+Copy-Item build\apk\KindnessKarma-1.0.3.apk $target -Force
 Get-Item $target | Select-Object FullName, Length
