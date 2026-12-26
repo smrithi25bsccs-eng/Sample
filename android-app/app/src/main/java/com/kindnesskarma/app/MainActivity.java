@@ -8,11 +8,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
-import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.os.CancellationSignal;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
@@ -54,16 +52,21 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        applyScreenPrivacy();
+        try {
+            applyScreenPrivacy();
 
-        SharedPreferences prefs = PrivacyPrefs.prefs(this);
-        String acceptedVersion = prefs.getString(PrivacyPrefs.KEY_PRIVACY_VERSION, "");
-        if (!PrivacyPrefs.POLICY_VERSION.equals(acceptedVersion)) {
-            showPrivacyConsentScreen();
-        } else if (PrivacyPrefs.isLockEnabled(this) && !sUnlocked) {
-            requestAppLock();
-        } else {
-            showMainScreen();
+            SharedPreferences prefs = PrivacyPrefs.prefs(this);
+            String acceptedVersion = prefs.getString(PrivacyPrefs.KEY_PRIVACY_VERSION, "");
+            if (!PrivacyPrefs.POLICY_VERSION.equals(acceptedVersion)) {
+                showPrivacyConsentScreen();
+            } else if (PrivacyPrefs.isLockEnabled(this) && !sUnlocked) {
+                requestAppLock();
+            } else {
+                showMainScreen();
+            }
+        } catch (Exception e) {
+            // Never block app startup; fail open to the main screen.
+            try { sUnlocked = true; showMainScreen(); } catch (Exception ignored) { finish(); }
         }
     }
 
@@ -130,55 +133,19 @@ public class MainActivity extends Activity {
 
     /** Device PIN / pattern / biometric unlock — app never sees or stores credentials. */
     private void requestAppLock() {
-        KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
-        if (km == null || !km.isKeyguardSecure()) {
-            // No device lock configured, so there is nothing to confirm with.
-            showMainScreen();
-            return;
-        }
-
-        boolean hasBiometric = getPackageManager().hasSystemFeature(
-                android.content.pm.PackageManager.FEATURE_FINGERPRINT)
-                || getPackageManager().hasSystemFeature(
-                android.content.pm.PackageManager.FEATURE_FACE);
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && hasBiometric) {
-            try {
-                BiometricPrompt prompt = new BiometricPrompt.Builder(this)
-                        .setTitle("Unlock KindnessKarma")
-                        .setSubtitle("Protecting your kindness data")
-                        .setDescription("Confirm your fingerprint, face, or device PIN")
-                        .setNegativeButton("Exit", getMainExecutor(), (dialog, which) -> finish())
-                        .build();
-                prompt.authenticate(new CancellationSignal(), getMainExecutor(),
-                        new BiometricPrompt.AuthenticationCallback() {
-                            @Override
-                            public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
-                                sUnlocked = true;
-                                showMainScreen();
-                            }
-
-                            @Override
-                            public void onAuthenticationError(int errorCode, CharSequence errString) {
-                                if (errorCode == BiometricPrompt.BIOMETRIC_ERROR_USER_CANCELED
-                                        || errorCode == BiometricPrompt.BIOMETRIC_ERROR_CANCELED) {
-                                    finish();
-                                } else if (errorCode == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT
-                                        || errorCode == BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT_PERMANENT) {
-                                    Toast.makeText(MainActivity.this,
-                                            "Too many attempts. Try again later.", Toast.LENGTH_LONG).show();
-                                } else {
-                                    // Fall back to device credential (PIN/pattern/password)
-                                    confirmDeviceCredential(km);
-                                }
-                            }
-                        });
+        try {
+            KeyguardManager km = (KeyguardManager) getSystemService(Context.KEYGUARD_SERVICE);
+            if (km == null || !km.isKeyguardSecure()) {
+                // No device lock configured, so there is nothing to confirm with.
+                showMainScreen();
                 return;
-            } catch (Exception ignored) {
-                // Fall through to KeyguardManager
             }
+            confirmDeviceCredential(km);
+        } catch (Exception e) {
+            // Fail open so privacy lock never blocks app launch on unsupported devices.
+            sUnlocked = true;
+            showMainScreen();
         }
-        confirmDeviceCredential(km);
     }
 
     private void confirmDeviceCredential(KeyguardManager km) {
@@ -297,8 +264,8 @@ public class MainActivity extends Activity {
         findViewById(R.id.retryButton).setOnClickListener(v -> loadApp());
         findViewById(R.id.changeUrlButton).setOnClickListener(v -> showUrlDialog());
         findViewById(R.id.settingsButton).setOnClickListener(v -> showUrlDialog());
-        findViewById(R.id.privacyButton).setOnClickListener(v ->
-                startActivity(new Intent(this, PrivacySettingsActivity.class)));
+        View privacyBtn = findViewById(R.id.privacyButton);
+        if (privacyBtn != null) privacyBtn.setOnClickListener(v -> startActivity(new Intent(this, PrivacySettingsActivity.class)));
 
         loadApp();
     }

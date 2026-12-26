@@ -1,9 +1,9 @@
 # KindnessKarma — Privacy Policy
 
-**Version:** 1.0.3 (Latest)
+**Version:** 1.0.4 (Latest)
 **Effective Date:** 23 December 2026
 **Last Updated:** 23 December 2026
-**Applies to:** KindnessKarma website (`http://127.0.0.1:8000` / local deployment), the KindnessKarma Android app (`com.kindnesskarma.app`, v1.0.3+), and all related services.
+**Applies to:** KindnessKarma website (`http://127.0.0.1:8000` / local deployment), the KindnessKarma Android app (`com.kindnesskarma.app`, v1.0.4+), and all related services.
 
 ---
 
@@ -46,7 +46,7 @@ Only to: create and maintain your account; show your dashboard, daily challenge,
 
 ---
 
-## 4. Privacy Protection Built Into the App (v1.0.3)
+## 4. Privacy Protection Built Into the App (v1.0.4)
 
 The Android app includes active on-device privacy controls, configurable from the 🛡️ **Privacy & Security** screen:
 
@@ -116,7 +116,7 @@ KindnessKarma does not knowingly collect personal information from children unde
 
 ## 11. Changes to This Policy
 
-When updated, the version number and effective date change, and the Android app displays the new policy for fresh consent. Current latest version: **1.0.3 — Effective 23 December 2026**.
+When updated, the version number and effective date change, and the Android app displays the new policy for fresh consent. Current latest version: **1.0.4 — Effective 23 December 2026**.
 
 ---
 

@@ -23,6 +23,10 @@ if ($LASTEXITCODE -ne 0) { throw 'aapt2 compile failed' }
   --manifest app\src\main\AndroidManifest.xml `
   --java build\gen `
   -A app\src\main\assets `
+  --min-sdk-version 26 `
+  --target-sdk-version 35 `
+  --version-code 5 `
+  --version-name "1.0.4" `
   --auto-add-overlay build\compiled_res\resources.zip
 if ($LASTEXITCODE -ne 0) { throw 'aapt2 link failed' }
 
@@ -50,12 +54,12 @@ if (!(Test-Path debug.keystore)) {
 }
 
 & "$bt\apksigner.bat" sign --ks debug.keystore --ks-pass pass:android --key-pass pass:android `
-  --out build\apk\KindnessKarma-1.0.3.apk build\apk\app-unsigned.apk 2>$null
+  --out build\apk\KindnessKarma-1.0.4.apk build\apk\app-unsigned.apk 2>$null
 if ($LASTEXITCODE -ne 0) { throw 'apksigner sign failed' }
 
-& "$bt\apksigner.bat" verify --print-certs build\apk\KindnessKarma-1.0.3.apk 2>$null
+& "$bt\apksigner.bat" verify --print-certs build\apk\KindnessKarma-1.0.4.apk 2>$null
 if ($LASTEXITCODE -ne 0) { throw 'apksigner verify failed' }
 
-$target = Join-Path (Split-Path -Parent $appDir) 'apk\KindnessKarma-1.0.3.apk'
-Copy-Item build\apk\KindnessKarma-1.0.3.apk $target -Force
+$target = Join-Path (Split-Path -Parent $appDir) 'apk\KindnessKarma-1.0.4.apk'
+Copy-Item build\apk\KindnessKarma-1.0.4.apk $target -Force
 Get-Item $target | Select-Object FullName, Length

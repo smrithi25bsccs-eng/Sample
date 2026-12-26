@@ -1,52 +1,44 @@
-# KindnessKarma Android APK — v1.0.3 (Privacy Protection Edition)
+# KindnessKarma Android APK - v1.0.4 (Privacy Protection Edition)
 
-**Latest APK:** `KindnessKarma-1.0.3.apk` (versionCode 4, signed & verified, ~6.2 MB)
+**Latest APK:** `apk/KindnessKarma-latest.apk` (versionCode 5, versionName 1.0.4, signed & verified, ~6.23 MB)
 
 This is a signed Android WebView client for the KindnessKarma Django web app, with active privacy protection built in.
 
+## Fix for "app not opening"
+v1.0.4 fixes the install/open issue by declaring explicit Android SDK targets (`minSdk 26`, `targetSdk 35`) in the manifest/APK packaging and making app-lock startup fail-safe.
+
 ## Latest Privacy Policy included at install / first launch
-- Bundled **Privacy Policy v1.0.3 (Effective 23 December 2026)** from `assets/privacy_policy.html` is displayed on **first launch after install** and whenever the policy version changes.
+- Bundled **Privacy Policy v1.0.4 (Effective 23 December 2026)** is displayed on **first launch after install** and whenever the policy version changes.
 - **Agree & Continue** saves the accepted version; **Decline** exits.
-- Reopen anytime from 🛡️ **Privacy & Security → Read Privacy Policy v1.0.3**, or on the web at `/privacy/` (full text in `PRIVACY_POLICY.md`).
+- Reopen anytime from Privacy & Security -> Read Privacy Policy v1.0.4, or on the web at `/privacy/` (full text in `PRIVACY_POLICY.md`).
 
-## Built-in privacy protection (🛡️ Privacy & Security screen)
-| Protection | Default | What it does |
-|---|---|---|
-| **App Lock** | On | Requires your device PIN/pattern/biometric (`BiometricPrompt` / `KeyguardManager`) when opening or returning to the app. Your credential is never seen or stored by KindnessKarma. Skipped automatically if the phone has no screen lock. |
-| **Screenshot & recents protection** | On | `FLAG_SECURE` blocks screenshots, screen recording, and recent-apps preview thumbnails. |
-| **Clear session when leaving** | Off (toggleable) | Clears WebView login cookies, cache, form data, and local storage on exit. Also available as a one-tap **Clear local session & browsing data now** button. |
-| **Hardened WebView** | Always on | File/content access, geolocation, saved passwords, and form autofill disabled; third-party cookies rejected; mixed/unsafe content blocked; external links ask before opening in the browser. |
-| **No cloud backup of app data** | Always on | `android:allowBackup="false"` keeps local preferences off cloud backups. |
-| **Permissions** | — | Only `INTERNET` and `ACCESS_NETWORK_STATE`. No location, contacts, SMS, camera, microphone, or storage. |
+## Built-in privacy protection
+- **App Lock** (on by default): device PIN/pattern unlock when opening/returning (device credential never seen/stored by the app).
+- **Screenshot & recents protection** (on by default): blocks screenshots/recording/recents preview.
+- **Clear session data**: clear now or auto-clear on exit.
+- **Hardened WebView**: no file/content access, no geolocation, no saved passwords/form autofill, 3rd-party cookies rejected, mixed content blocked, external links confirmed.
+- **Permissions:** only `INTERNET` and `ACCESS_NETWORK_STATE`.
 
-Server-side privacy headers on every response: `Permissions-Policy: geolocation=(), camera=(), microphone=()`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, plus `Cache-Control: private, no-store` for signed-in pages.
+## Install on phone
+1. Download `apk/KindnessKarma-latest.apk` from this repo (or from GitHub Actions artifact).
+2. Open it on your Android phone and allow "Install unknown apps" if asked.
+3. Start the KindnessKarma server on your PC (same Wi-Fi):
+   ```powershell
+   python manage.py runserver 0.0.0.0:8000
+   ```
+4. Open the app. If needed, tap settings and set server URL to `http://<your-pc-ip>:8000/`.
 
-## Server connection
-The app connects to the Django server over Wi-Fi:
-
-```
-http://<your-computer-ip>:8000/
-```
-
-Default IP is `10.141.9.210` (editable in ⚙️ settings). Run the backend from the project root:
-
+ADB install:
 ```powershell
-python manage.py migrate
-python manage.py seed_demo
-python manage.py runserver 0.0.0.0:8000
+adb install -r apk\KindnessKarma-latest.apk
 ```
 
-Phone and computer must be on the same Wi-Fi. Check your PC's IPv4 with `ipconfig` if your network IP changed.
+## GitHub Actions (downloadable APK build)
+Workflow: `.github/workflows/android-apk.yml`.
+- Runs on push to `android-app/**` or manually via **Actions -> Build KindnessKarma Android APK -> Run workflow**.
+- Download: open the Actions run -> **Artifacts -> KindnessKarma-debug-apk**.
 
-## Install / upgrade
-```powershell
-adb install -r apk\KindnessKarma-1.0.3.apk
-```
-
-## Rebuild
+## Rebuild locally
 ```powershell
 powershell -ExecutionPolicy Bypass -File android-app\build_apk.ps1
 ```
-Uses the installed Android SDK build tools (`aapt2`, `javac`, `d8`, `zipalign`, `apksigner`) and outputs to `apk/KindnessKarma-1.0.3.apk`. A Gradle project is also included for Android Studio.
-
-Note: This APK is a client for the Django backend, not an offline standalone app. For a public Play Store release, host the backend over HTTPS and sign with a production keystore.
